@@ -85,7 +85,7 @@ There is also `overlays.default`, which adds `pkgs.sigfreid-the-dark-elf`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev libxrandr-dev
 ```
 
 Then, in the folder with this README:
@@ -99,7 +99,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool gcc libX11-devel
+sudo dnf install wine 7zip xdotool gcc libX11-devel libXrandr-devel
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -107,7 +107,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool gcc libx11
+sudo pacman -S wine 7zip xdotool gcc libx11 libxrandr
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -158,6 +158,9 @@ The game gets a Wine folder of its own. It is not changed in any way.
 
 **The black bars.** White pieces of the game's window can stay beside the picture. `bars.c`, a small
 program, paints them black a few times while the game starts.
+
+**While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a
+small program, keeps the screen black until the picture is there.
 
 Tested in December 2026 with Wine 11.21 on NixOS with GNOME. The other systems are not tested.
 

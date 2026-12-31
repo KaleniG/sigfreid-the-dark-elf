@@ -11,6 +11,7 @@
 , gnugrep
 , gnused
 , libx11
+, libxrandr
 , libnotify
 , p7zip
 , util-linux
@@ -37,15 +38,16 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./sigfreid-the-dark-elf ./icon.png ./bars.c ];
+    fileset = lib.fileset.unions [ ./sigfreid-the-dark-elf ./icon.png ./bars.c ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
-  buildInputs = [ libx11 ];
+  buildInputs = [ libx11 libxrandr ];
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
     $CC -O2 -Wall -Wextra -o bars bars.c -lX11
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
     runHook postBuild
   '';
 
@@ -66,11 +68,12 @@ stdenv.mkDerivation {
     install -Dm755 sigfreid-the-dark-elf $out/bin/sigfreid-the-dark-elf
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/sigfreid-the-dark-elf.png
     install -Dm755 bars $out/libexec/sigfreid-the-dark-elf/bars
+    install -Dm755 cover $out/libexec/sigfreid-the-dark-elf/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/sigfreid-the-dark-elf ${lib.escapeShellArgs wrapperArgs} --set SIGFREIDTHEDARKELF_BARS $out/libexec/sigfreid-the-dark-elf/bars
+    wrapProgram $out/bin/sigfreid-the-dark-elf ${lib.escapeShellArgs wrapperArgs} --set SIGFREIDTHEDARKELF_BARS $out/libexec/sigfreid-the-dark-elf/bars --set SIGFREIDTHEDARKELF_COVER $out/libexec/sigfreid-the-dark-elf/cover
   '';
 
   meta = {

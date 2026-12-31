@@ -33,6 +33,8 @@ export WINE WINESERVER
 
 bars="${SIGFREIDTHEDARKELF_BARS:-$data/bars}" # a small program, see clean_bars
 
+cover="${SIGFREIDTHEDARKELF_COVER:-$data/cover}" # keeps the screen black while the game starts, see cover.c
+
 usage() {
   cat <<'USAGE'
 Usage: sigfreid-the-dark-elf [command]
@@ -156,6 +158,9 @@ cmd_install() {
   if [ ! -x "$bars" ] && command -v gcc >/dev/null; then
     gcc -O2 -o "$bars" "$here/bars.c" -lX11 2>/dev/null || echo "Note: bars.c could not be compiled, so white pieces can stay beside the picture." >&2
   fi
+  if [ ! -x "$cover" ] && command -v gcc >/dev/null; then
+    gcc -O2 -o "$cover" "$here/cover.c" -lX11 -lXrandr 2>/dev/null || echo "Note: cover.c could not be compiled, so the screen flickers while the game starts." >&2
+  fi
   # Over what is there, so that progress saved next to the game stays
   mkdir -p "$game"
   for line in "${files[@]}"; do
@@ -195,6 +200,10 @@ cmd_play() { # alone | online
   wine_settings
   clean_bars 9>&- &
   helpers+=($!)
+  if [ -x "$cover" ] && [ -x "$bars" ]; then
+    "$cover" "$wmclass" "$bars" 4 3 >/dev/null 2>&1 9>&- &
+    helpers+=($!)
+  fi
   cd "$game/$(dirname "$program")"
   file="${program##*/}"
   "$WINE" "$file" >"$data/wine.log" 2>&1 9>&- || true
@@ -207,7 +216,7 @@ cmd_menu() {
   [ -f "$here/icon.png" ] || die "icon.png should be next to this script"
   mkdir -p "$share/applications" "$share/icons/hicolor/256x256/apps" "$data"
   # A copy, so that the menu entry keeps working when the download is deleted.
-  if [ "$here" != "$(cd "$data" && pwd)" ]; then cp -r "$here/$name" "$here/icon.png" "$here/bars.c" "$data/"; fi
+  if [ "$here" != "$(cd "$data" && pwd)" ]; then cp -r "$here/$name" "$here/icon.png" "$here/bars.c" "$here/cover.c" "$data/"; fi
   cp "$here/icon.png" "$share/icons/hicolor/256x256/apps/$name.png"
   cat > "$share/applications/$name.desktop" <<ENTRY
 [Desktop Entry]
