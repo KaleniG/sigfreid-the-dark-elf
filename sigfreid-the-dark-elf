@@ -289,7 +289,7 @@ start_music() { # sets music_pid
   mkfifo "$data/music"
   exec 6<> "$data/music"
   rm "$data/music"
-  fluidsynth -q -g 0.6 -a pulseaudio -m alsa_seq -o midi.portname="$name" "$file" <&6 6>&- 9>&- >/dev/null 2>&1 &
+  fluidsynth -q -g 0.5 -a pulseaudio -m alsa_seq -o midi.portname="$name" "$file" <&6 6>&- 9>&- >/dev/null 2>&1 &
   music_pid=$!
   exec 6>&-
   for _ in {1..30}; do
